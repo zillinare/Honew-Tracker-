@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OSHC 견적 비교 | Honew</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFFBF6;
+    --peach:#FDEDE0;
+    --orange:#F5760A;
+    --orange-dark:#D9600A;
+    --ink:#2B2118;
+    --ink-soft:#6B5D4F;
+    --green:#4F7942;
+    --green-light:#E8F0E3;
+    --gray:#9C9086;
+    --line:#EAD9C4;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:'Noto Sans KR',sans-serif;-webkit-font-smoothing:antialiased;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+
+  header{padding:36px 20px 22px;text-align:center;}
+  .badge{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:5px 12px;border-radius:100px;background:var(--peach);
+    font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;
+    color:var(--orange-dark);letter-spacing:.06em;margin-bottom:12px;
+  }
+  header h1{font-size:23px;font-weight:900;margin:0 0 8px;line-height:1.4;}
+  header p{font-size:13.5px;color:var(--ink-soft);max-width:420px;margin:0 auto;line-height:1.6;}
+
+  main{max-width:480px;margin:0 auto;padding:0 18px 40px;}
+  .section{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 18px;margin-bottom:16px;}
+  .section h2{font-size:15px;font-weight:700;margin:0 0 14px;display:flex;align-items:center;gap:8px;}
+  .section-num{
+    display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;
+    background:var(--ink);color:var(--cream);border-radius:6px;
+    font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;
+  }
+
+  .field{margin-bottom:14px;}
+  .field:last-child{margin-bottom:0;}
+  label.field-label{font-size:12.5px;font-weight:700;color:var(--ink-soft);display:block;margin-bottom:6px;}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{position:relative;}
+  .chip input{position:absolute;opacity:0;width:100%;height:100%;cursor:pointer;margin:0;}
+  .chip label{
+    display:block;padding:8px 13px;border:1.5px solid var(--line);border-radius:100px;
+    font-size:13px;font-weight:500;color:var(--ink-soft);background:var(--cream);
+    cursor:pointer;transition:all .15s ease;white-space:nowrap;
+  }
+  .chip input:checked + label{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:700;}
+
+  input[type="text"], input[type="date"], input[type="number"]{
+    width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;
+    font-family:'Noto Sans KR',sans-serif;font-size:14px;color:var(--ink);background:var(--cream);
+  }
+  input:focus{outline:2px solid var(--orange);outline-offset:1px;border-color:var(--orange);}
+
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+  .provider-card{
+    border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .provider-card:last-child{margin-bottom:0;}
+  .provider-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+  .dot-allianz{background:#0072CE;}
+  .dot-nib{background:#00A19A;}
+  .dot-bupa{background:#E4032E;}
+  .provider-name{font-size:13.5px;font-weight:700;width:64px;flex-shrink:0;}
+  .provider-input{flex:1;position:relative;}
+  .provider-input input{padding-right:28px;}
+  .won-suffix{
+    position:absolute;right:12px;top:50%;transform:translateY(-50%);
+    font-size:12px;color:var(--gray);font-family:'JetBrains Mono',monospace;pointer-events:none;
+  }
+
+  #genBtn{
+    width:100%;padding:15px;background:var(--orange);color:#fff;border:none;border-radius:14px;
+    font-family:'Noto Sans KR',sans-serif;font-size:15.5px;font-weight:900;cursor:pointer;
+    box-shadow:0 8px 20px rgba(245,118,10,.3);margin-top:4px;
+  }
+  #genBtn:active{transform:scale(.98);}
+
+  #resultWrap{display:none;}
+
+  .cert{
+    background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:20px;position:relative;overflow:hidden;
+  }
+  .cert::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:5px;
+    background:repeating-linear-gradient(90deg,var(--orange) 0 10px,var(--green) 10px 20px);
+  }
+  .cert-title{font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--gray);letter-spacing:.08em;margin:10px 0 14px;text-transform:uppercase;}
+
+  .quote-row{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:12px 0;border-bottom:1px dashed var(--line);
+  }
+  .quote-row:last-of-type{border-bottom:none;}
+  .quote-row .qname{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;}
+  .quote-row .qprice{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;}
+  .quote-row.cheapest{background:var(--green-light);margin:0 -20px;padding:12px 20px;}
+  .quote-row.cheapest .qprice{color:var(--green);}
+  .ribbon{
+    font-size:9.5px;font-family:'JetBrains Mono',monospace;font-weight:700;
+    background:var(--green);color:#fff;padding:2px 6px;border-radius:4px;margin-left:6px;
+  }
+
+  .email-box{
+    margin-top:16px;background:var(--peach);border-radius:12px;padding:14px 16px;
+  }
+  .email-box .lbl{font-size:11px;font-weight:700;color:var(--orange-dark);font-family:'JetBrains Mono',monospace;letter-spacing:.06em;margin-bottom:8px;}
+  .email-box textarea{
+    width:100%;min-height:210px;border:1px solid var(--line);border-radius:10px;padding:12px;
+    font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.7;color:var(--ink);
+    background:#fff;resize:vertical;
+  }
+  .copy-btn{
+    width:100%;margin-top:10px;padding:12px;background:var(--ink);color:var(--cream);border:none;
+    border-radius:10px;font-family:'Noto Sans KR',sans-serif;font-size:13.5px;font-weight:700;cursor:pointer;
+  }
+  .toast{text-align:center;font-size:12px;color:var(--green);font-weight:700;height:18px;margin-top:6px;}
+
+  .note{font-size:11px;color:var(--ink-soft);line-height:1.6;margin-top:14px;text-align:center;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">🐨 Honew Internal Tool</div>
+  <h1>OSHC 견적 비교<br>이메일 문구 생성기</h1>
+  <p>실제 보험사 포털에서 확인한 견적 금액을 입력하면, 제니실장님 스타일 이메일 문구로 바로 정리해드려요.</p>
+</header>
+
+<main>
+
+  <div class="section">
+    <h2><span class="section-num">1</span>학생 정보</h2>
+    <div class="field">
+      <label class="field-label">학생 이름 (여러 명이면 쉼표로 구분)</label>
+      <input type="text" id="studentName" placeholder="예: 윤시호, 윤시은">
+    </div>
+    <div class="field">
+      <label class="field-label">가입 유형</label>
+      <div class="chips" data-group="coverType">
+        <div class="chip"><input type="radio" name="coverType" id="ct1" value="단수" checked><label for="ct1">단수(Single)</label></div>
+        <div class="chip"><input type="radio" name="coverType" id="ct2" value="커플"><label for="ct2">커플(Couple)</label></div>
+        <div class="chip"><input type="radio" name="coverType" id="ct3" value="가족"><label for="ct3">가족(Family)</label></div>
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">가입 기간</label>
+      <div class="row2">
+        <input type="date" id="startDate">
+        <input type="date" id="endDate">
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2><span class="section-num">2</span>보험사별 견적 입력</h2>
+    <p style="font-size:12px;color:var(--ink-soft);margin:-6px 0 14px;">각 보험사 포털/견적서에서 확인한 실제 총 보험료를 입력하세요.</p>
+
+    <div class="provider-card">
+      <span class="provider-dot dot-allianz"></span>
+      <span class="provider-name">Allianz</span>
+      <div class="provider-input"><input type="number" id="priceAllianz" placeholder="0"><span class="won-suffix">AUD</span></div>
+    </div>
+    <div class="provider-card">
+      <span class="provider-dot dot-nib"></span>
+      <span class="provider-name">nib</span>
+      <div class="provider-input"><input type="number" id="priceNib" placeholder="0"><span class="won-suffix">AUD</span></div>
+    </div>
+    <div class="provider-card">
+      <span class="provider-dot dot-bupa"></span>
+      <span class="provider-name">Bupa</span>
+      <div class="provider-input"><input type="number" id="priceBupa" placeholder="0"><span class="won-suffix">AUD</span></div>
+    </div>
+  </div>
+
+  <button id="genBtn">📄 이메일 문구 생성하기</button>
+
+  <div id="resultWrap">
+    <div style="height:16px;"></div>
+    <div class="cert">
+      <div class="cert-title">Quote Comparison</div>
+      <div id="quoteRows"></div>
+    </div>
+
+    <div class="email-box">
+      <div class="lbl">이메일 본문용 문구 (복사해서 사용)</div>
+      <textarea id="emailText" readonly></textarea>
+      <button class="copy-btn" id="copyBtn">문구 복사하기</button>
+      <div class="toast" id="toast"></div>
+    </div>
+
+    <p class="note">생성된 문구는 초안이에요. 발송 전 Jenny실장님 검토를 꼭 거쳐주세요.</p>
+  </div>
+
+</main>
+
+<script>
+document.getElementById('genBtn').addEventListener('click', function(){
+  const name = document.getElementById('studentName').value.trim();
+  const coverType = document.querySelector('input[name="coverType"]:checked').value;
+  const start = document.getElementById('startDate').value;
+  const end = document.getElementById('endDate').value;
+
+  const providers = [
+    {key:'allianz', label:'Allianz', dotClass:'dot-allianz', price: parseFloat(document.getElementById('priceAllianz').value)||0},
+    {key:'nib', label:'nib', dotClass:'dot-nib', price: parseFloat(document.getElementById('priceNib').value)||0},
+    {key:'bupa', label:'Bupa', dotClass:'dot-bupa', price: parseFloat(document.getElementById('priceBupa').value)||0},
+  ].filter(p=>p.price>0);
+
+  if(providers.length === 0){
+    alert('최소 한 곳 이상 견적 금액을 입력해주세요.');
+    return;
+  }
+
+  const cheapest = providers.reduce((a,b)=> a.price<b.price ? a : b);
+
+  const rowsHtml = providers
+    .sort((a,b)=>a.price-b.price)
+    .map(p=>{
+      const isCheapest = p.key === cheapest.key;
+      return `<div class="quote-row ${isCheapest?'cheapest':''}">
+        <span class="qname"><span class="provider-dot ${p.dotClass}"></span>${p.label}${isCheapest?'<span class="ribbon">최저가</span>':''}</span>
+        <span class="qprice">AUD ${p.price.toLocaleString()}</span>
+      </div>`;
+    }).join('');
+  document.getElementById('quoteRows').innerHTML = rowsHtml;
+
+  function fmtDate(d){
+    if(!d) return '';
+    const [y,m,day] = d.split('-');
+    return `${y}.${m}.${day}`;
+  }
+  const periodText = (start && end) ? `${fmtDate(start)} ~ ${fmtDate(end)}` : '';
+
+  let body = '';
+  if(name){
+    body += `${name} 학생${name.includes(',')?'들':''} 관련하여, 학생보험(OSHC) 가입증서 준비를 위해 보험사별 견적을 안내드립니다.\n\n`;
+  } else {
+    body += `학생보험(OSHC) 가입증서 준비를 위해 보험사별 견적을 안내드립니다.\n\n`;
+  }
+  body += `가입 유형: ${coverType}\n`;
+  if(periodText) body += `가입 기간: ${periodText}\n`;
+  body += `\n보험사별 견적은 아래와 같습니다.\n\n`;
+  providers.sort((a,b)=>a.price-b.price).forEach(p=>{
+    body += `* ${p.label}: AUD ${p.price.toLocaleString()}${p.key===cheapest.key?' (최저가)':''}\n`;
+  });
+  body += `\n어느 쪽으로 진행할지 알려주시면 바로 진행하겠습니다.\n`;
+  body += `가입 완료 후에는 보험 가입증서를 학부모님께 별도로 전달드릴 예정입니다.\n\n`;
+  body += `문의사항 있으시면 언제든 편하게 연락 주세요.\n\n`;
+  body += `호뉴컨설팅 시드니센터`;
+
+  document.getElementById('emailText').value = body;
+  document.getElementById('resultWrap').style.display = 'block';
+  document.getElementById('resultWrap').scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+document.getElementById('copyBtn').addEventListener('click', function(){
+  const ta = document.getElementById('emailText');
+  navigator.clipboard.writeText(ta.value).then(()=>{
+    const t = document.getElementById('toast');
+    t.textContent = '복사됐어요!';
+    setTimeout(()=> t.textContent='', 2000);
+  });
+});
+</script>
+
+</body>
+</html>
